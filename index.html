@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkyGuide</title>
+    <style>
+        body { 
+            font-family: Arial; 
+            padding: 20px; 
+            background: url('plane.jpg') no-repeat center center fixed; 
+            background-size: cover; 
+            color: #fff; 
+            text-align: center;
+        }
+        h1 { 
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 5px #000; 
+            font-size: 3em;
+        }
+        .search-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        #search {
+            padding: 12px 20px;
+            width: 300px;
+            border-radius: 25px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+        }
+        #search:focus {
+            box-shadow: 0 0 10px #00f, 0 0 20px rgba(0,0,255,0.3);
+        }
+        #voice-btn, #search-btn {
+            padding: 12px 18px;
+            font-size: 16px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+            transition: all 0.3s ease;
+        }
+        #voice-btn {
+            background: #00f;
+            color: #fff;
+        }
+        #voice-btn:hover {
+            background: #009;
+        }
+        #search-btn {
+            background: #0f0;
+            color: #000;
+        }
+        #search-btn:hover {
+            background: #0c0;
+        }
+        table { 
+            width: 80%; 
+            margin: 0 auto; 
+            border-collapse: collapse; 
+            margin-top: 20px; 
+            background: rgba(0,0,0,0.7); 
+        }
+        th, td { 
+            padding: 10px; 
+            border: 1px solid #fff; 
+        }
+        th { 
+            background: rgba(255,255,255,0.2); 
+        }
+    </style>
+</head>
+<body>
+    <h1>SkyGuide</h1>
+    <div class="search-container">
+        <input id="search" placeholder="Search flights...">
+        <button id="search-btn" onclick="doSearch()">Search</button>
+        <button id="voice-btn" onclick="startVoice()">🎤</button>
+    </div>
+    <div id="results"></div>
+
+    <script>
+        const flightsData = [
+            {Airline: "emirates", Date: "2026-04-15", Destination: "london", "Price (AED)": "2450", Time: "10:00"},
+            {Airline: "etihad", Date: "2026-04-16", Destination: "london", "Price (AED)": "2300", Time: "14:00"},
+            {Airline: "qatar airways", Date: "2026-04-12", Destination: "cairo", "Price (AED)": "1200", Time: "09:00"},
+            {Airline: "flydubai", Date: "2026-04-18", Destination: "istanbul", "Price (AED)": "1500", Time: "20:00"},
+            {Airline: "emirates", Date: "2026-04-20", Destination: "paris", "Price (AED)": "2600", Time: "08:00"},
+            {Airline: "etihad", Date: "2026-04-19", Destination: "istanbul", "Price (AED)": "1400", Time: "16:00"}
+        ];
+
+        function renderTable(data) {
+            const resultsDiv = document.getElementById('results');
+            if(data.length === 0){
+                resultsDiv.innerHTML = "<p>No flights found.</p>";
+                return;
+            }
+            let html = "<table><tr>";
+            Object.keys(data[0]).forEach(col => html += `<th>${col}</th>`);
+            html += "</tr>";
+            data.forEach(f => {
+                html += "<tr>";
+                Object.values(f).forEach(val => html += `<td>${val}</td>`);
+                html += "</tr>";
+            });
+            html += "</table>";
+            resultsDiv.innerHTML = html;
+        }
+
+        function doSearch() {
+            const query = document.getElementById('search').value.toLowerCase().trim();
+            const filtered = flightsData.filter(flight =>
+                Object.values(flight).some(val => val.toLowerCase().includes(query))
+            );
+            renderTable(filtered);
+        }
+
+        function startVoice() {
+            if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                alert("Sorry, your browser does not support voice recognition.");
+                return;
+            }
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.start();
+            recognition.onresult = function(event) {
+                const voiceText = event.results[0][0].transcript;
+                document.getElementById('search').value = voiceText;
+                doSearch();
+            };
+            recognition.onerror = function(event) {
+                alert("Voice recognition error: " + event.error);
+            };
+        }
+    </script>
+</body>
+</html>
